@@ -3,220 +3,128 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6f3">
-  <title>BoardGames — моя коллекция</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <meta name="theme-color" content="#f7f7f5">
+  <title>Моя коллекция — настольные игры</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="/static/css/styles.css">
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <script defer src="/static/js/app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
 </head>
-<body>
-<div class="app-shell" x-data="boardgamesApp()" x-init="init()">
-  <aside class="sidebar" :class="{ 'sidebar-open': mobileNavOpen }">
-    <a class="brand" href="#" @click.prevent="navigate('collection')">
-      <span class="brand-mark"><span></span><span></span><span></span></span>
-      <span>board<span class="brand-light">games</span></span>
-    </a>
-    <div class="workspace-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
-    <nav class="main-nav" aria-label="Основная навигация">
-      <button class="nav-link" :class="{active: page === 'collection'}" @click="navigate('collection')">
-        <svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v7H4zM14 4h4.5A1.5 1.5 0 0 1 20 5.5V11h-6zM4 15h6v5H5.5A1.5 1.5 0 0 1 4 18.5zM14 14h6v4.5a1.5 1.5 0 0 1-1.5 1.5H14z"/></svg>
-        <span>Коллекция</span><span class="nav-count" x-text="games.length"></span>
-      </button>
-      <button class="nav-link" :class="{active: page === 'reports'}" @click="navigate('reports')">
-        <svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17M8 16v-4m5 4V7m5 9v-6"/></svg>
-        <span>Отчёты</span>
-      </button>
-    </nav>
-    <div class="sidebar-bottom">
-      <div class="sidebar-note">
-        <div class="note-icon"><svg viewBox="0 0 24 24"><path d="M12 3.5 14.2 9l5.8.4-4.5 3.7 1.5 5.6-5-3.1-5 3.1 1.5-5.6L4 9.4 9.8 9z"/></svg></div>
-        <strong>Время для игры?</strong>
-        <p>Подбери игру под компанию и свободное время.</p>
-        <button @click="showPicker = true">Подобрать игру <span>→</span></button>
-      </div>
-      <div class="profile">
-        <div class="avatar">И</div>
-        <div class="profile-copy"><strong>Игрок</strong><span>Личная коллекция</span></div>
-        <button class="icon-button profile-menu" aria-label="Меню профиля"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>
+<body class="min-h-screen bg-stone-50 text-slate-800">
+<div x-data="boardgamesApp" x-cloak class="min-h-screen">
+  <aside class="sidebar fixed inset-y-0 left-0 z-30 hidden w-64 flex-col text-white lg:flex">
+    <div class="px-6 py-7">
+      <div class="flex items-center gap-3">
+        <div class="brand-mark">♟</div>
+        <div><p class="font-semibold tracking-tight">Boardgames</p><p class="text-xs text-slate-400">Личная коллекция</p></div>
       </div>
     </div>
+    <nav class="flex-1 space-y-1 px-3">
+      <button type="button" @click="navigateTo('collection')" class="nav-link w-full text-left" :class="activeSection === 'collection' ? 'active' : ''"><span>▦</span> Коллекция</button>
+      <button type="button" @click="navigateTo('report')" class="nav-link w-full text-left" :class="activeSection === 'report' ? 'active' : ''"><span>▤</span> Статистика</button>
+    </nav>
+    <div class="m-4 rounded-xl border border-white/10 bg-white/5 p-4">
+      <p class="text-sm font-medium">Не знаете, во что сыграть?</p>
+      <p class="mt-1 text-xs leading-5 text-slate-400">Подберём игру под компанию и свободное время.</p>
+      <button @click="openPicker()" class="mt-3 w-full rounded-lg bg-orange-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-orange-600">Подобрать игру</button>
+    </div>
+    <div class="border-t border-white/10 px-6 py-4 text-xs text-slate-500">Место для ваших игровых вечеров</div>
   </aside>
 
-  <main class="main-area">
-    <header class="topbar">
-      <button class="mobile-menu icon-button" @click="mobileNavOpen = !mobileNavOpen" aria-label="Открыть меню"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-      <div class="breadcrumbs"><span>Моя библиотека</span><span class="crumb-sep">/</span><strong x-text="page === 'collection' ? 'Коллекция' : 'Отчёты'"></strong></div>
-      <div class="topbar-right">
-        <span class="today-label" x-text="todayLabel"></span>
-        <span class="topbar-avatar">И</span>
+  <div class="lg:pl-64">
+    <header class="sticky top-0 z-20 border-b border-stone-200/80 bg-stone-50/90 backdrop-blur">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+        <div><p class="text-xs font-semibold uppercase tracking-[.16em] text-orange-800">Ваша игровая полка</p><h1 class="mt-1 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">Коллекция настольных игр</h1></div>
+        <div class="flex items-center gap-2">
+          <button @click="openPicker()" class="hidden rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-stone-100 sm:inline-flex">Подобрать игру</button>
+          <button @click="openCreate()" class="rounded-lg bg-orange-800 px-3 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-900 sm:px-4">＋ <span class="hidden sm:inline">Добавить игру</span><span class="sm:hidden">Добавить</span></button>
+        </div>
       </div>
     </header>
 
-    <section class="content" x-show="page === 'collection'">
-      <div class="page-heading">
-        <div>
-          <div class="eyebrow">ВАША ИГРОВАЯ БИБЛИОТЕКА</div>
-          <h1>Моя коллекция<span class="heading-dot">.</span></h1>
-          <p class="page-subtitle">Все любимые игры — в одном месте.</p>
+    <main class="mx-auto max-w-7xl space-y-7 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <section class="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <article class="stat-card"><p class="stat-label">Всего игр</p><p class="stat-value" x-text="total"></p><p class="stat-note">в вашей коллекции</p></article>
+        <article class="stat-card"><p class="stat-label">На странице</p><p class="stat-value" x-text="games.length"></p><p class="stat-note">показано сейчас</p></article>
+        <article class="stat-card"><p class="stat-label">Средняя сложность</p><p class="stat-value text-2xl" x-text="reportSummary.average || '—'"></p><p class="stat-note">по доступному отчёту</p></article>
+        <article class="stat-card"><p class="stat-label">К подбору</p><p class="stat-value text-2xl">🎲</p><button @click="openPicker()" class="mt-1 text-xs font-semibold text-orange-800 hover:text-orange-950">Найти игру для компании →</button></article>
+      </section>
+
+      <section id="report" class="panel">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div><h2 class="section-title">Сложность коллекции</h2><p class="section-subtitle">Распределение игр по уровню сложности</p></div>
+          <button @click="loadReport()" :disabled="loading.report" class="text-sm font-semibold text-orange-800 hover:text-orange-950">Обновить</button>
         </div>
-        <button class="primary-button" @click="openCreate()"><span class="plus">+</span> Добавить игру</button>
-      </div>
-
-      <div class="stats-grid">
-        <article class="stat-card">
-          <div class="stat-top"><span>Всего игр</span><span class="stat-icon terracotta"><svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10v7H4zM14 4h4.5A1.5 1.5 0 0 1 20 5.5V11h-6zM4 15h6v5H5.5A1.5 1.5 0 0 1 4 18.5zM14 14h6v4.5a1.5 1.5 0 0 1-1.5 1.5H14z"/></svg></span></div>
-          <div class="stat-value" x-text="games.length">8</div><div class="stat-foot"><span class="stat-dot"></span> В вашей коллекции</div>
-        </article>
-        <article class="stat-card">
-          <div class="stat-top"><span>Разнообразие жанров</span><span class="stat-icon sage"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8m0-12.8L5.6 18.4"/></svg></span></div>
-          <div class="stat-value" x-text="genreCount">13</div><div class="stat-foot">Уникальных жанров</div>
-        </article>
-        <article class="stat-card">
-          <div class="stat-top"><span>Среднее время</span><span class="stat-icon sand"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5M9 2h6"/></svg></span></div>
-          <div class="stat-value"><span x-text="averageDuration">62</span><small> мин</small></div><div class="stat-foot">На одну партию</div>
-        </article>
-      </div>
-
-      <div class="section-toolbar">
-        <div><h2>Все игры <span class="subtle-count" x-text="filteredGames.length">8</span></h2><p>Найдите игру для следующего вечера</p></div>
-        <div class="view-toggle"><button class="view-btn active" aria-label="Список"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button><button class="view-btn" aria-label="Сетка" title="Режим сетки скоро появится"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button></div>
-      </div>
-
-      <div class="filter-panel">
-        <label class="search-box">
-          <svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
-          <input type="search" placeholder="Поиск по названию..." x-model.debounce.250ms="filters.q">
-          <kbd>⌘ K</kbd>
-        </label>
-        <div class="filter-control">
-          <label for="players-filter">Игроки</label>
-          <select id="players-filter" x-model="filters.players"><option value="">Любое количество</option><template x-for="n in 10" :key="n"><option :value="n" x-text="n + (n === 1 ? ' игрок' : n < 5 ? ' игрока' : ' игроков')"></option></template></select>
+        <div x-show="loading.report" class="py-5 text-center text-sm text-slate-500">Загружаем статистику…</div>
+        <div x-show="!loading.report && report.length === 0" class="empty-inline">Пока нет данных для отчёта.</div>
+        <div x-show="!loading.report && report.length > 0" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <template x-for="item in report" :key="item.label">
+            <div class="rounded-xl bg-stone-50 p-4"><div class="flex items-center justify-between gap-3"><span class="text-sm font-medium text-slate-600" x-text="item.label"></span><strong class="text-xl text-orange-800" x-text="item.count"></strong></div><div class="mt-3 h-2 overflow-hidden rounded-full bg-stone-200"><div class="h-full rounded-full bg-orange-700" :style="`width:${item.percent}%`"></div></div></div>
+          </template>
         </div>
-        <div class="filter-control">
-          <label for="time-filter">Время</label>
-          <select id="time-filter" x-model="filters.max_duration"><option value="">Любое время</option><option value="30">До 30 минут</option><option value="60">До 60 минут</option><option value="90">До 90 минут</option><option value="120">До 2 часов</option><option value="180">До 3 часов</option></select>
-        </div>
-        <div class="filter-control">
-          <label for="difficulty-filter">Сложность</label>
-          <select id="difficulty-filter" x-model="filters.difficulty"><option value="">Любая</option><option value="easy">Лёгкая</option><option value="medium">Средняя</option><option value="hard">Сложная</option></select>
-        </div>
-        <button class="reset-button" @click="resetFilters()" x-show="hasFilters" x-transition>Сбросить</button>
-      </div>
+      </section>
 
-      <div class="active-filters" x-show="hasFilters" x-transition>
-        <span>Активные фильтры:</span>
-        <template x-if="filters.q"><button class="filter-chip" @click="filters.q = ''" x-text="'Название: ' + filters.q + ' ×'"></button></template>
-        <template x-if="filters.players"><button class="filter-chip" @click="filters.players = ''" x-text="filters.players + ' игроков ×'"></button></template>
-        <template x-if="filters.max_duration"><button class="filter-chip" @click="filters.max_duration = ''" x-text="'До ' + filters.max_duration + ' мин ×'"></button></template>
-        <template x-if="filters.difficulty"><button class="filter-chip" @click="filters.difficulty = ''" x-text="difficultyLabel(filters.difficulty) + ' ×'"></button></template>
-      </div>
-
-      <div class="game-list" x-show="filteredGames.length">
-        <div class="fallback-demo" aria-label="Демонстрационные игры">
-          <article class="game-row"><div class="game-symbol symbol-sage"><span>К</span></div><div class="game-main"><div class="game-title-line"><strong class="game-title-static">Каркассон</strong><span class="genre-tag">Стратегия</span></div><p class="game-description">Стройте средневековые города, дороги и монастыри, расширяя общий ландшафт.</p><div class="game-mobile-meta"><span>2–5 игроков</span><span>40 мин</span></div></div><div class="game-meta"><div class="meta-label">ИГРОКИ</div><strong>2–5</strong></div><div class="game-meta"><div class="meta-label">ВРЕМЯ</div><strong>40 мин</strong></div><div class="difficulty-wrap"><span class="difficulty difficulty-easy"><i></i>Лёгкая</span></div></article>
-          <article class="game-row"><div class="game-symbol symbol-blue"><span>КР</span></div><div class="game-main"><div class="game-title-line"><strong class="game-title-static">Крылья</strong><span class="genre-tag">Стратегия</span></div><p class="game-description">Создавайте заповедник, привлекайте птиц и комбинируйте их способности.</p><div class="game-mobile-meta"><span>1–5 игроков</span><span>70 мин</span></div></div><div class="game-meta"><div class="meta-label">ИГРОКИ</div><strong>1–5</strong></div><div class="game-meta"><div class="meta-label">ВРЕМЯ</div><strong>70 мин</strong></div><div class="difficulty-wrap"><span class="difficulty difficulty-medium"><i></i>Средняя</span></div></article>
-          <article class="game-row"><div class="game-symbol symbol-sand"><span>7</span></div><div class="game-main"><div class="game-title-line"><strong class="game-title-static">7 Чудес</strong><span class="genre-tag">Карточная</span></div><p class="game-description">Развивайте одну из великих цивилизаций через строительство и торговлю.</p><div class="game-mobile-meta"><span>3–7 игроков</span><span>30 мин</span></div></div><div class="game-meta"><div class="meta-label">ИГРОКИ</div><strong>3–7</strong></div><div class="game-meta"><div class="meta-label">ВРЕМЯ</div><strong>30 мин</strong></div><div class="difficulty-wrap"><span class="difficulty difficulty-medium"><i></i>Средняя</span></div></article>
-          <article class="game-row"><div class="game-symbol symbol-rose"><span>П</span></div><div class="game-main"><div class="game-title-line"><strong class="game-title-static">Пандемия</strong><span class="genre-tag">Кооперативная</span></div><p class="game-description">Работайте командой, чтобы остановить распространение четырёх болезней.</p><div class="game-mobile-meta"><span>2–4 игрока</span><span>50 мин</span></div></div><div class="game-meta"><div class="meta-label">ИГРОКИ</div><strong>2–4</strong></div><div class="game-meta"><div class="meta-label">ВРЕМЯ</div><strong>50 мин</strong></div><div class="difficulty-wrap"><span class="difficulty difficulty-medium"><i></i>Средняя</span></div></article>
-          <article class="game-row"><div class="game-symbol symbol-lilac"><span>А</span></div><div class="game-main"><div class="game-title-line"><strong class="game-title-static">Азул</strong><span class="genre-tag">Абстрактная</span></div><p class="game-description">Выкладывайте красочные плитки и создавайте узоры дворцовой мозаики.</p><div class="game-mobile-meta"><span>2–4 игрока</span><span>35 мин</span></div></div><div class="game-meta"><div class="meta-label">ИГРОКИ</div><strong>2–4</strong></div><div class="game-meta"><div class="meta-label">ВРЕМЯ</div><strong>35 мин</strong></div><div class="difficulty-wrap"><span class="difficulty difficulty-easy"><i></i>Лёгкая</span></div></article>
-          <article class="game-row"><div class="game-symbol symbol-peach"><span>TM</span></div><div class="game-main"><div class="game-title-line"><strong class="game-title-static">Terraforming Mars</strong><span class="genre-tag">Стратегия</span></div><p class="game-description">Превратите Марс в пригодную для жизни планету, развивая корпорацию.</p><div class="game-mobile-meta"><span>1–5 игроков</span><span>120 мин</span></div></div><div class="game-meta"><div class="meta-label">ИГРОКИ</div><strong>1–5</strong></div><div class="game-meta"><div class="meta-label">ВРЕМЯ</div><strong>120 мин</strong></div><div class="difficulty-wrap"><span class="difficulty difficulty-hard"><i></i>Сложная</span></div></article>
-          <article class="game-row"><div class="game-symbol symbol-blue"><span>Б</span></div><div class="game-main"><div class="game-title-line"><strong class="game-title-static">Билет на поезд: Европа</strong><span class="genre-tag">Семейная</span></div><p class="game-description">Стройте железнодорожные маршруты между городами Европы.</p><div class="game-mobile-meta"><span>2–5 игроков</span><span>60 мин</span></div></div><div class="game-meta"><div class="meta-label">ИГРОКИ</div><strong>2–5</strong></div><div class="game-meta"><div class="meta-label">ВРЕМЯ</div><strong>60 мин</strong></div><div class="difficulty-wrap"><span class="difficulty difficulty-easy"><i></i>Лёгкая</span></div></article>
-          <article class="game-row"><div class="game-symbol symbol-sage"><span>Э</span></div><div class="game-main"><div class="game-title-line"><strong class="game-title-static">Эверделл</strong><span class="genre-tag">Стратегия</span></div><p class="game-description">Создавайте город лесных жителей, собирая ресурсы и разыгрывая карты.</p><div class="game-mobile-meta"><span>1–4 игрока</span><span>90 мин</span></div></div><div class="game-meta"><div class="meta-label">ИГРОКИ</div><strong>1–4</strong></div><div class="game-meta"><div class="meta-label">ВРЕМЯ</div><strong>90 мин</strong></div><div class="difficulty-wrap"><span class="difficulty difficulty-medium"><i></i>Средняя</span></div></article>
-        </div>
-        <style>.fallback-demo{display:block}.game-title-static{font-size:12px;font-weight:700;color:#454941}.alpine-ready .fallback-demo{display:none}</style>
-        
-        <template x-for="game in filteredGames" :key="game.id">
-          <article class="game-row">
-            <div class="game-symbol" :class="'symbol-' + game.symbol"><span x-text="game.symbolText"></span></div>
-            <div class="game-main">
-              <div class="game-title-line"><button class="game-title" @click="openDetails(game)" x-text="game.title"></button><span class="genre-tag" x-text="game.genres[0] || 'Без жанра'"></span></div>
-              <p class="game-description" x-text="game.description || 'Описание пока не добавлено.'"></p>
-              <div class="game-mobile-meta"><span><svg viewBox="0 0 24 24"><path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20m6-9a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7.5a4 4 0 0 1 0 7.5m2 4h.5a3.5 3.5 0 0 1 3.5 3.5V20"/></svg><span x-text="game.min_players + '–' + game.max_players"></span></span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span x-text="game.duration_minutes + ' мин'"></span></span></div>
-            </div>
-            <div class="game-meta"><div class="meta-label">ИГРОКИ</div><strong x-text="game.min_players + '–' + game.max_players"></strong></div>
-            <div class="game-meta"><div class="meta-label">ВРЕМЯ</div><strong x-text="game.duration_minutes + ' мин'"></strong></div>
-            <div class="difficulty-wrap"><span class="difficulty" :class="'difficulty-' + game.difficulty"><i></i><span x-text="difficultyLabel(game.difficulty)"></span></span></div>
-            <div class="row-actions">
-              <button class="icon-button" title="Подробнее" aria-label="Подробнее" @click="openDetails(game)"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.3-6 9.5-6 9.5 6 9.5 6-3.3 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg></button>
-              <button class="icon-button" title="Редактировать" aria-label="Редактировать" @click="openEdit(game)"><svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg></button>
-              <button class="icon-button danger-hover" title="Удалить" aria-label="Удалить" @click="confirmDelete(game)"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
-            </div>
-          </article>
-        </template>
-      </div>
-      <div class="empty-state" x-show="!filteredGames.length">
-        <div class="empty-icon">⌕</div><h3>Ничего не нашлось</h3><p>Попробуйте изменить параметры поиска или сбросить фильтры.</p><button class="secondary-button" @click="resetFilters()">Сбросить фильтры</button>
-      </div>
-      <div class="list-footer" x-show="filteredGames.length"><span>Показано <strong x-text="filteredGames.length"></strong> из <strong x-text="games.length"></strong> игр</span><span>Ваша коллекция обновляется автоматически</span></div>
-    </section>
-
-    <section class="content reports-content" x-show="page === 'reports'" x-cloak>
-      <div class="page-heading"><div><div class="eyebrow">АНАЛИТИКА КОЛЛЕКЦИИ</div><h1>Отчёты<span class="heading-dot">.</span></h1><p class="page-subtitle">Немного статистики о вашей игровой библиотеке.</p></div><button class="secondary-button" @click="loadReport()"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5m-4-1a7 7 0 0 1 12-4l3 5M4 12l3 5a7 7 0 0 0 12-4"/></svg> Обновить</button></div>
-      <div class="report-summary"><div><span class="eyebrow">ВСЕГО В КОЛЛЕКЦИИ</span><div class="report-total" x-text="games.length"></div><p>настольных игр</p></div><div class="report-summary-icon">▦</div></div>
-      <div class="report-grid">
-        <article class="report-card"><div class="report-card-head"><div><h3>Сложность игр</h3><p>Распределение по уровням сложности</p></div><span class="mini-icon">◒</span></div>
-          <div class="bar-chart">
-            <template x-for="item in reportItems" :key="item.difficulty"><div class="bar-row"><div class="bar-label"><span class="bar-dot" :class="'bar-' + item.difficulty"></span><span x-text="difficultyLabel(item.difficulty)"></span></div><div class="bar-track"><div class="bar-fill" :class="'bar-' + item.difficulty" :style="'width:' + (games.length ? item.count / games.length * 100 : 0) + '%'"></div></div><strong x-text="item.count"></strong></div></template>
+      <section id="collection" class="panel p-0">
+        <div class="border-b border-stone-200 p-5 sm:p-6">
+          <div class="mb-5 flex flex-wrap items-end justify-between gap-3"><div><h2 class="section-title">Мои игры</h2><p class="section-subtitle">Найдено: <span class="font-semibold text-slate-700" x-text="total"></span></p></div><button @click="loadGames()" :disabled="loading.games" class="text-sm font-semibold text-orange-800 hover:text-orange-950">↻ Обновить список</button></div>
+          <div class="grid gap-3 md:grid-cols-4">
+            <label class="md:col-span-2"><span class="sr-only">Поиск по названию</span><input x-model="filters.q" @input.debounce.350ms="applyFilters()" type="search" placeholder="Поиск по названию игры…" class="field"></label>
+            <label><span class="sr-only">Количество игроков</span><select x-model="filters.players" @change="applyFilters()" class="field"><option value="">Любое число игроков</option><template x-for="n in 10" :key="n"><option :value="n" x-text="`${n} ${n===1?'игрок':(n<5?'игрока':'игроков')}`"></option></template></select></label>
+            <label><span class="sr-only">Сложность</span><select x-model="filters.difficulty" @change="applyFilters()" class="field"><option value="">Любая сложность</option><option value="easy">Лёгкая</option><option value="medium">Средняя</option><option value="hard">Сложная</option></select></label>
           </div>
-        </article>
-        <article class="report-card"><div class="report-card-head"><div><h3>Состав коллекции</h3><p>Краткая сводка</p></div><span class="mini-icon">✳</span></div>
-          <div class="summary-list"><div><span>Лёгкие игры</span><strong x-text="countDifficulty('easy')"></strong></div><div><span>Средние игры</span><strong x-text="countDifficulty('medium')"></strong></div><div><span>Сложные игры</span><strong x-text="countDifficulty('hard')"></strong></div><div class="summary-total"><span>Всего</span><strong x-text="games.length"></strong></div></div>
-        </article>
-      </div>
-      <p class="report-footnote"><span class="status-dot"></span> Данные рассчитаны по текущей коллекции. В рабочей версии отчёт будет загружаться из Report service.</p>
-    </section>
-  </main>
-
-  <!-- Create / edit modal -->
-  <div class="modal-backdrop" x-show="formOpen" x-transition.opacity @click.self="closeForm()" @keydown.escape.window="closeForm()" x-cloak>
-    <section class="modal form-modal" role="dialog" aria-modal="true" :aria-label="editingId ? 'Редактировать игру' : 'Добавить игру'">
-      <div class="modal-header"><div><div class="eyebrow" x-text="editingId ? 'ИЗМЕНЕНИЕ КОЛЛЕКЦИИ' : 'НОВАЯ ЗАПИСЬ'"></div><h2 x-text="editingId ? 'Редактировать игру' : 'Добавить игру'"></h2></div><button class="icon-button" @click="closeForm()" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-      <form @submit.prevent="saveGame()">
-        <div class="form-grid">
-          <label class="field full"><span>Название игры <b>*</b></span><input type="text" x-model.trim="form.title" maxlength="120" placeholder="Например, Каркассон" required></label>
-          <label class="field full"><span>Описание</span><textarea x-model.trim="form.description" rows="3" maxlength="5000" placeholder="Кратко расскажите об игре..."></textarea></label>
-          <label class="field"><span>Минимум игроков <b>*</b></span><input type="number" x-model.number="form.min_players" min="1" max="100" required></label>
-          <label class="field"><span>Максимум игроков <b>*</b></span><input type="number" x-model.number="form.max_players" min="1" max="100" required></label>
-          <label class="field"><span>Продолжительность, мин <b>*</b></span><input type="number" x-model.number="form.duration_minutes" min="1" max="1440" required></label>
-          <label class="field"><span>Сложность <b>*</b></span><select x-model="form.difficulty" required><option value="easy">Лёгкая</option><option value="medium">Средняя</option><option value="hard">Сложная</option></select></label>
-          <label class="field full"><span>Жанры <small>через запятую</small></span><input type="text" x-model="form.genresText" placeholder="Стратегия, Семейная, Экономическая"></label>
-          <div class="field full"><span>Дополнительные характеристики</span><template x-for="(attr, index) in form.attributes" :key="index"><div class="attribute-row"><input type="text" x-model="attr.name" placeholder="Название"><input type="text" x-model="attr.value" placeholder="Значение"><button type="button" class="icon-button danger-hover" @click="removeAttribute(index)" aria-label="Удалить характеристику">×</button></div></template><button type="button" class="add-attribute" @click="addAttribute()">＋ Добавить характеристику</button></div>
+          <div class="mt-3 flex flex-wrap items-center justify-between gap-3"><label class="flex items-center gap-2 text-sm text-slate-600">Время партии до <input x-model="filters.max_duration" @change="applyFilters()" type="number" min="1" placeholder="любого" class="field w-24"> мин.</label><button @click="resetFilters()" class="text-sm text-slate-500 underline decoration-stone-300 underline-offset-4 hover:text-slate-800">Сбросить фильтры</button></div>
         </div>
-        <p class="form-error" x-show="formError" x-text="formError"></p>
-        <div class="modal-footer"><button type="button" class="secondary-button" @click="closeForm()">Отмена</button><button type="submit" class="primary-button" x-text="editingId ? 'Сохранить изменения' : 'Добавить игру'"></button></div>
+
+        <div x-show="loading.games" class="px-6 py-16 text-center text-sm text-slate-500">Загружаем коллекцию…</div>
+        <div x-show="!loading.games && gamesError" class="mx-5 my-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" x-text="`Не удалось получить список игр: ${gamesError}`"></div>
+        <div x-show="!loading.games && games.length === 0" class="px-6 py-16 text-center"><div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-50 text-2xl">🎲</div><h3 class="mt-4 font-semibold text-slate-800">Игры не найдены</h3><p class="mt-1 text-sm text-slate-500">Измените параметры поиска или добавьте первую игру.</p><button @click="openCreate()" class="mt-4 rounded-lg bg-orange-800 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-900">Добавить игру</button></div>
+        <div x-show="!loading.games && games.length > 0" class="grid gap-4 p-4 sm:grid-cols-2 sm:p-5 xl:grid-cols-3">
+          <template x-for="(game, index) in games" :key="game.id || game._id || index">
+            <article class="game-card">
+              <div class="flex items-start justify-between gap-3"><div class="min-w-0"><p class="text-xs font-semibold uppercase tracking-wider text-orange-800" x-text="'Настольная игра'"></p><h3 class="mt-1 truncate text-lg font-bold text-slate-900" x-text="game.title"></h3></div><span class="difficulty-pill" :class="difficultyClass(game.difficulty)" x-text="difficultyLabel(game.difficulty)"></span></div>
+              <p class="mt-3 line-clamp-3 min-h-[3.75rem] text-sm leading-6 text-slate-500" x-text="game.description || 'Описание пока не добавлено.'"></p>
+              <div class="mt-4 grid grid-cols-2 gap-2 border-t border-stone-100 pt-4 text-sm"><div><p class="meta-label">Игроки</p><p class="font-semibold text-slate-700" x-text="playersText(game)"></p></div><div><p class="meta-label">Время партии</p><p class="font-semibold text-slate-700" x-text="durationText(game)"></p></div></div>
+              <div class="mt-4 flex items-center justify-end gap-2"><button @click="openEdit(game)" class="action-button">Изменить</button><button @click="askDelete(game)" class="action-button danger">Удалить</button></div>
+            </article>
+          </template>
+        </div>
+        <div x-show="total > pageSize" class="flex items-center justify-between border-t border-stone-200 px-5 py-4"><span class="text-xs text-slate-500" x-text="`Страница ${page} из ${Math.max(1, Math.ceil(total/pageSize))}`"></span><div class="flex gap-2"><button @click="changePage(-1)" :disabled="page <= 1 || loading.games" class="action-button">Назад</button><button @click="changePage(1)" :disabled="page >= Math.ceil(total/pageSize) || loading.games" class="action-button">Далее</button></div></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Game editor -->
+  <div x-show="modal === 'game'" x-transition.opacity @click.self="closeModal()" @keydown.escape.window="closeModal()" class="modal-backdrop">
+    <section role="dialog" aria-modal="true" aria-labelledby="game-modal-title" class="modal-card">
+      <div class="mb-5 flex items-start justify-between"><div><h2 id="game-modal-title" class="text-lg font-bold text-slate-900" x-text="form.id ? 'Редактировать игру' : 'Новая игра'"></h2><p class="mt-1 text-sm text-slate-500">Основная информация об игре.</p></div><button @click="closeModal()" aria-label="Закрыть" class="close-button">×</button></div>
+      <form @submit.prevent="saveGame()" class="space-y-4">
+        <label class="block"><span class="field-label">Название *</span><input x-model.trim="form.title" required maxlength="200" class="field"></label>
+        <label class="block"><span class="field-label">Описание</span><textarea x-model.trim="form.description" rows="3" class="field"></textarea></label>
+        <label class="block"><span class="field-label">Сложность</span><select x-model="form.difficulty" class="field"><option value="easy">Лёгкая</option><option value="medium">Средняя</option><option value="hard">Сложная</option></select></label>
+        <div class="grid grid-cols-2 gap-3"><label><span class="field-label">Мин. игроков *</span><input x-model.number="form.min_players" type="number" min="1" required class="field"></label><label><span class="field-label">Макс. игроков *</span><input x-model.number="form.max_players" type="number" min="1" required class="field"></label></div>
+        <label class="block"><span class="field-label">Длительность партии, минут *</span><input x-model.number="form.duration_minutes" type="number" min="1" required class="field"></label>
+        <div class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end"><button type="button" @click="closeModal()" class="action-button">Отмена</button><button type="submit" :disabled="busy.save" class="primary-button"><span x-text="busy.save ? 'Сохраняем…' : 'Сохранить игру'"></span></button></div>
       </form>
     </section>
   </div>
 
-  <!-- Details modal -->
-  <div class="modal-backdrop" x-show="detailsGame" x-transition.opacity @click.self="detailsGame = null" @keydown.escape.window="detailsGame = null" x-cloak>
-    <section class="modal details-modal" role="dialog" aria-modal="true">
-      <div class="modal-header"><div class="eyebrow">КАРТОЧКА ИГРЫ</div><button class="icon-button" @click="detailsGame = null" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-      <template x-if="detailsGame"><div><div class="detail-title-row"><div class="game-symbol detail-symbol" :class="'symbol-' + detailsGame.symbol"><span x-text="detailsGame.symbolText"></span></div><div><h2 x-text="detailsGame.title"></h2><span class="difficulty" :class="'difficulty-' + detailsGame.difficulty"><i></i><span x-text="difficultyLabel(detailsGame.difficulty)"></span></span></div></div><p class="detail-description" x-text="detailsGame.description || 'Описание пока не добавлено.'"></p><div class="detail-stats"><div><span>Игроки</span><strong x-text="detailsGame.min_players + '–' + detailsGame.max_players"></strong></div><div><span>Время партии</span><strong x-text="detailsGame.duration_minutes + ' минут'"></strong></div></div><div class="detail-section"><h4>Жанры</h4><div class="tag-list"><template x-for="genre in detailsGame.genres" :key="genre"><span class="genre-tag" x-text="genre"></span></template><span x-show="!detailsGame.genres.length" class="muted">Не указаны</span></div></div><div class="detail-section"><h4>Дополнительные характеристики</h4><div class="attribute-list"><template x-for="attr in detailsGame.attributes" :key="attr.name"><div><span x-text="attr.name"></span><strong x-text="attr.value"></strong></div></template><span x-show="!detailsGame.attributes.length" class="muted">Нет дополнительных характеристик</span></div></div><div class="modal-footer"><button class="secondary-button" @click="detailsGame = null">Закрыть</button><button class="primary-button" @click="openEdit(detailsGame)">Редактировать</button></div></div></template>
-    </section>
-  </div>
-
-  <!-- Delete confirmation -->
-  <div class="modal-backdrop" x-show="deleteGame" x-transition.opacity @click.self="deleteGame = null" @keydown.escape.window="deleteGame = null" x-cloak>
-    <section class="modal confirm-modal" role="alertdialog" aria-modal="true">
-      <div class="confirm-icon">!</div><h2>Удалить игру?</h2><p>«<strong x-text="deleteGame?.title"></strong>» будет удалена из вашей коллекции. Это действие нельзя отменить.</p><div class="modal-footer"><button class="secondary-button" @click="deleteGame = null">Отмена</button><button class="primary-button destructive" @click="removeGame()">Удалить</button></div>
-    </section>
-  </div>
-
   <!-- Game picker -->
-  <div class="modal-backdrop" x-show="showPicker" x-transition.opacity @click.self="showPicker = false" @keydown.escape.window="showPicker = false" x-cloak>
-    <section class="modal picker-modal" role="dialog" aria-modal="true">
-      <div class="modal-header"><div><div class="eyebrow">ИДЕЯ ДЛЯ ИГРОВОГО ВЕЧЕРА</div><h2>Подобрать игру</h2></div><button class="icon-button" @click="showPicker = false" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-      <p class="picker-intro">Укажите условия — покажем игры, которые подойдут вашей компании.</p>
-      <div class="form-grid"><label class="field"><span>Сколько игроков?</span><input type="number" min="1" max="100" x-model.number="picker.players"></label><label class="field"><span>Сколько есть времени?</span><select x-model.number="picker.max_duration"><option :value="30">До 30 минут</option><option :value="60">До 60 минут</option><option :value="90">До 90 минут</option><option :value="120">До 2 часов</option><option :value="180">До 3 часов</option><option :value="1440">Не ограничено</option></select></label></div>
-      <div class="picker-results"><div class="picker-result-head"><strong>Подходящие игры</strong><span x-text="pickerResults.length + ' найдено'"></span></div><template x-for="game in pickerResults" :key="game.id"><button class="picker-game" @click="showPicker = false; openDetails(game)"><span class="game-symbol small-symbol" :class="'symbol-' + game.symbol"><span x-text="game.symbolText"></span></span><span class="picker-game-copy"><strong x-text="game.title"></strong><small x-text="game.min_players + '–' + game.max_players + ' игроков · ' + game.duration_minutes + ' мин'"></small></span><span class="difficulty" :class="'difficulty-' + game.difficulty" x-text="difficultyLabel(game.difficulty)"></span></button></template><div class="picker-empty" x-show="!pickerResults.length">Пока нет игр, подходящих под эти условия. Попробуйте увеличить время или изменить число игроков.</div></div>
-      <div class="modal-footer"><button class="secondary-button" @click="showPicker = false">Закрыть</button></div>
+  <div x-show="modal === 'picker'" x-transition.opacity @click.self="closeModal()" @keydown.escape.window="closeModal()" class="modal-backdrop">
+    <section role="dialog" aria-modal="true" aria-labelledby="picker-title" class="modal-card max-w-xl">
+      <div class="mb-5 flex items-start justify-between"><div><p class="text-xs font-semibold uppercase tracking-wider text-orange-800">Игровой вечер</p><h2 id="picker-title" class="mt-1 text-xl font-bold text-slate-900">Во что сыграем?</h2><p class="mt-1 text-sm text-slate-500">Укажите условия — найдём подходящую игру из вашей коллекции.</p></div><button @click="closeModal()" aria-label="Закрыть" class="close-button">×</button></div>
+      <div class="grid gap-3 sm:grid-cols-2"><label><span class="field-label">Сколько игроков?</span><input x-model.number="picker.players" type="number" min="1" placeholder="Например, 4" class="field"></label><label><span class="field-label">Время на партию, минут</span><input x-model.number="picker.max_duration" type="number" min="1" placeholder="Например, 60" class="field"></label><label class="sm:col-span-2"><span class="field-label">Сложность</span><select x-model="picker.difficulty" class="field"><option value="">Любая</option><option value="easy">Лёгкая</option><option value="medium">Средняя</option><option value="hard">Сложная</option></select></label></div>
+      <div x-show="pickerResult" class="mt-5 rounded-xl border border-orange-200 bg-orange-50 p-4"><p class="text-xs font-semibold uppercase tracking-wider text-orange-800">Наш выбор</p><h3 class="mt-1 text-lg font-bold text-slate-900" x-text="pickerResult?.title"></h3><p class="mt-1 text-sm text-slate-600" x-text="pickerResult ? `${playersText(pickerResult)} · ${durationText(pickerResult)} · ${difficultyLabel(pickerResult.difficulty)}` : ''"></p><p class="mt-2 text-sm text-slate-600" x-text="pickerResult?.description || ''"></p></div>
+      <p x-show="pickerMessage" class="mt-4 text-sm text-slate-500" x-text="pickerMessage"></p>
+      <div class="mt-6 flex flex-col-reverse justify-end gap-2 sm:flex-row"><button @click="closeModal()" class="action-button">Закрыть</button><button @click="pickGame()" class="primary-button">🎲 Подобрать игру</button></div>
     </section>
   </div>
 
-  <div class="toast" :class="{'toast-visible': toast.show}" x-text="toast.message" role="status" aria-live="polite"></div>
+  <!-- Confirm delete -->
+  <div x-show="modal === 'confirm'" x-transition.opacity @click.self="closeModal()" @keydown.escape.window="closeModal()" class="modal-backdrop">
+    <section role="alertdialog" aria-modal="true" class="modal-card max-w-md"><h2 class="text-lg font-bold text-slate-900">Удалить игру?</h2><p class="mt-2 text-sm leading-6 text-slate-600">Игра «<span class="font-semibold" x-text="pendingDelete?.title"></span>» будет удалена из коллекции. Это действие нельзя отменить.</p><div class="mt-6 flex justify-end gap-2"><button @click="closeModal()" class="action-button">Отмена</button><button @click="deleteGame()" :disabled="busy.delete" class="rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800" x-text="busy.delete ? 'Удаляем…' : 'Удалить'"></button></div></section>
+  </div>
+
+  <div class="fixed right-4 top-4 z-[80] flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2" aria-live="polite"><template x-for="toast in toasts" :key="toast.id"><div class="rounded-xl border bg-white px-4 py-3 shadow-lg" :class="toast.type === 'error' ? 'border-red-200' : 'border-emerald-200'"><p class="text-sm font-medium" :class="toast.type === 'error' ? 'text-red-700' : 'text-emerald-700'" x-text="toast.message"></p></div></template></div>
 </div>
 </body>
 </html>
