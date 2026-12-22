@@ -1,0 +1,44 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  main:
+    build:
+      context: .
+      dockerfile: main/Dockerfile
+    restart: unless-stopped
+    environment:
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DATABASE: boardgames
+      REPORT_SERVICE_URL: http://report:8001
+      MAIN_SERVICE_INTERNAL_URL: http://main:8000
+      REPORT_SERVICE_TIMEOUT: "5"
+    ports:
+      - "8000:8000"
+    depends_on:
+      mongo:
+        condition: service_healthy
+      report:
+        condition: service_started
+
+  report:
+    build:
+      context: .
+      dockerfile: report/Dockerfile
+    restart: unless-stopped
+    environment:
+      MAIN_SERVICE_URL: http://main:8000
+      MAIN_SERVICE_TIMEOUT: "5"
+    ports:
+      - "8001:8001"
+
+volumes:
+  mongo_data:

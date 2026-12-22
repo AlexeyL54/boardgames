@@ -1,0 +1,29 @@
+[project]
+name = "main"
+version = "0.1.0"
+description = "Основной API личной коллекции настольных игр"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.12",
+    "httpx>=0.28.1",
+    "jinja2>=3.1.6",
+    "pymongo>=4.11.3",
+    "pydantic>=2.11.3",
+    "shared",
+    "uvicorn[standard]>=0.34.0",
+]
+
+[tool.uv.sources]
+shared = { workspace = true }
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = []
+
+[tool.hatch.build.targets.wheel.force-include]
+"src/main/templates" = "main/templates"
+"src/main/statics" = "main/statics"

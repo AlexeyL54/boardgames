@@ -1,0 +1,23 @@
+[project]
+name = "report"
+version = "0.1.0"
+description = "Сервис аналитических отчётов по коллекции настольных игр"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.12",
+    "httpx>=0.28.1",
+    "pydantic>=2.11.3",
+    "shared",
+    "uvicorn[standard]>=0.34.0",
+]
+
+[tool.uv.sources]
+shared = { workspace = true }
+
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+py-modules = []
