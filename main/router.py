@@ -9,7 +9,12 @@ from deps import get_games_collection
 import repository
 from shared.enums import Difficulty
 from shared.schemas.common import GameListResponse
-from shared.schemas.game import GameCreate, GameReportSourceResponse, GameResponse, GameUpdate
+from shared.schemas.game import (
+    GameCreate,
+    GameReportSourceResponse,
+    GameResponse,
+    GameUpdate,
+)
 from shared.schemas.report import DifficultyReportResponse
 
 page_router = APIRouter()
@@ -43,8 +48,15 @@ async def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
-@router.post("/games", response_model=GameResponse, status_code=status.HTTP_201_CREATED, tags=["Games"])
-def create_game(payload: GameCreate, games: Collection = Depends(get_games_collection)) -> dict:
+@router.post(
+    "/games",
+    response_model=GameResponse,
+    status_code=status.HTTP_201_CREATED,
+    tags=["Games"],
+)
+def create_game(
+    payload: GameCreate, games: Collection = Depends(get_games_collection)
+) -> dict:
     """Создаёт игру в коллекции.
 
     Args:
@@ -81,7 +93,9 @@ def list_games(
     Returns:
         Страница игр и метаданные пагинации.
     """
-    return repository.list_games(games, q, players, max_duration, difficulty, limit, offset)
+    return repository.list_games(
+        games, q, players, max_duration, difficulty, limit, offset
+    )
 
 
 @router.get("/games/{game_id}", response_model=GameResponse, tags=["Games"])
@@ -99,7 +113,9 @@ def get_game(game_id: str, games: Collection = Depends(get_games_collection)) ->
 
 
 @router.patch("/games/{game_id}", response_model=GameResponse, tags=["Games"])
-def update_game(game_id: str, payload: GameUpdate, games: Collection = Depends(get_games_collection)) -> dict:
+def update_game(
+    game_id: str, payload: GameUpdate, games: Collection = Depends(get_games_collection)
+) -> dict:
     """Частично обновляет данные существующей игры.
 
     Args:
@@ -113,8 +129,12 @@ def update_game(game_id: str, payload: GameUpdate, games: Collection = Depends(g
     return repository.update_game(games, game_id, payload)
 
 
-@router.delete("/games/{game_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["Games"])
-def delete_game(game_id: str, games: Collection = Depends(get_games_collection)) -> Response:
+@router.delete(
+    "/games/{game_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["Games"]
+)
+def delete_game(
+    game_id: str, games: Collection = Depends(get_games_collection)
+) -> Response:
     """Удаляет игру по идентификатору.
 
     Args:
@@ -128,8 +148,10 @@ def delete_game(game_id: str, games: Collection = Depends(get_games_collection))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@internal_router.get("/games/report-source", response_model=GameReportSourceResponse, tags=["Internal"])
-def report_source(games: Collection = Depends(get_games_collection)) -> dict:
+@internal_router.get(
+    "/games/report-source", response_model=GameReportSourceResponse, tags=["Internal"]
+)
+def report_source(games: Collection = Depends(get_games_collection)):
     """Предоставляет сервису отчётов данные об уровнях сложности.
 
     Args:
@@ -141,7 +163,9 @@ def report_source(games: Collection = Depends(get_games_collection)) -> dict:
     return repository.get_report_source(games)
 
 
-@router.get("/reports/difficulty", response_model=DifficultyReportResponse, tags=["Reports"])
+@router.get(
+    "/reports/difficulty", response_model=DifficultyReportResponse, tags=["Reports"]
+)
 async def difficulty_report(request: Request) -> DifficultyReportResponse:
     """Получает агрегированный отчёт от отдельного сервиса аналитики.
 

@@ -22,12 +22,25 @@ async def handle_error(request: Request, exc: Exception) -> JSONResponse:
         JSON-ответ с единообразной структурой ошибки.
     """
     if isinstance(exc, AppError):
-        status_code, code, message, details = exc.status_code, exc.code, exc.message, exc.details
+        status_code, code, message, details = (
+            exc.status_code,
+            exc.code,
+            exc.message,
+            exc.details,
+        )
     elif isinstance(exc, RequestValidationError):
-        status_code, code, message = 422, "VALIDATION_ERROR", "Переданы некорректные данные"
+        status_code, code, message = (
+            422,
+            "VALIDATION_ERROR",
+            "Переданы некорректные данные",
+        )
         details = [
             {
-                "field": ".".join(str(part) for part in error["loc"] if part not in {"body", "query", "path"}),
+                "field": ".".join(
+                    str(part)
+                    for part in error["loc"]
+                    if part not in {"body", "query", "path"}
+                ),
                 "message": error["msg"],
             }
             for error in exc.errors()
@@ -39,7 +52,12 @@ async def handle_error(request: Request, exc: Exception) -> JSONResponse:
             request.url.path,
             exc_info=(type(exc), exc, exc.__traceback__),
         )
-        status_code, code, message, details = 500, "INTERNAL_ERROR", "Внутренняя ошибка сервера", None
+        status_code, code, message, details = (
+            500,
+            "INTERNAL_ERROR",
+            "Внутренняя ошибка сервера",
+            None,
+        )
 
     return JSONResponse(
         status_code=status_code,

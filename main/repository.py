@@ -7,8 +7,14 @@ from typing import Any, Callable, TypeVar
 from bson import ObjectId
 from pymongo.collection import Collection
 from pymongo.errors import PyMongoError
+from shared.schemas.report import DifficultyReportRequest
 
-from errors import DatabaseOperationError, GameNotFoundError, GameValidationError, InvalidGameIdError
+from errors import (
+    DatabaseOperationError,
+    GameNotFoundError,
+    GameValidationError,
+    InvalidGameIdError,
+)
 from shared.enums import Difficulty
 from shared.schemas.game import GameCreate, GameUpdate
 
@@ -125,6 +131,7 @@ def list_games(
         filters["duration_minutes"] = {"$lte": max_duration}
     if difficulty is not None:
         filters["difficulty"] = difficulty.value
+
     def query() -> dict[str, Any]:
         """Выполняет запрос списка и подсчёт полного числа совпадений.
 
@@ -133,7 +140,12 @@ def list_games(
         """
         total = games.count_documents(filters)
         documents = games.find(filters).sort("title", 1).skip(offset).limit(limit)
-        return {"items": [_to_document_response(doc) for doc in documents], "total": total, "limit": limit, "offset": offset}
+        return {
+            "items": [_to_document_response(doc) for doc in documents],
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+        }
 
     return _run_db_operation(query)
 
@@ -184,18 +196,26 @@ def update_game(games: Collection, game_id: str, payload: GameUpdate) -> dict[st
         raise GameValidationError("Для переданных полей значение null недопустимо")
     merged = {**current, **changes}
     if merged["min_players"] > merged["max_players"]:
-        raise GameValidationError("Минимальное число игроков не может превышать максимальное")
+        raise GameValidationError(
+            "Минимальное число игроков не может превышать максимальное"
+        )
     if "attributes" in changes:
         names = [attribute["name"].casefold() for attribute in changes["attributes"]]
         if len(names) != len(set(names)):
             raise GameValidationError("Названия характеристик не должны повторяться")
     if "genres" in changes:
         genres = changes["genres"]
-        if len({genre.casefold() for genre in genres}) != len(genres) or any(len(genre) > 40 for genre in genres):
-            raise GameValidationError("Жанры должны быть уникальными и не длиннее 40 символов")
+        if len({genre.casefold() for genre in genres}) != len(genres) or any(
+            len(genre) > 40 for genre in genres
+        ):
+            raise GameValidationError(
+                "Жанры должны быть уникальными и не длиннее 40 символов"
+            )
     if changes:
         changes["updated_at"] = datetime.now(timezone.utc)
-        _run_db_operation(lambda: games.update_one({"_id": object_id}, {"$set": changes}))
+        _run_db_operation(
+            lambda: games.update_one({"_id": object_id}, {"$set": changes})
+        )
     return get_game(games, game_id)
 
 
@@ -219,7 +239,7 @@ def delete_game(games: Collection, game_id: str) -> None:
         raise GameNotFoundError()
 
 
-def get_report_source(games: Collection) -> dict[str, Any]:
+def get_report_source(games: Collection) -> DifficultyReportRequest:
     """Возвращает минимальный набор данных для сервиса отчётов.
 
     Args:
@@ -228,5 +248,13 @@ def get_report_source(games: Collection) -> dict[str, Any]:
     Returns:
         Словарь с уровнями сложности и общим количеством игр.
     """
-    documents = _run_db_operation(lambda: list(games.find({}, {"difficulty": 1, "_id": 0})))
-    return [{"difficulty": document["difficulty"]} for document in documents]
+    documents = _run_db_operation(
+        lambda: list(games.find({}, {"difficulty": 1, "_id": 0}))
+    )
+
+    return DifficultyReportRequest.model_validate(
+        {
+            "items": [{"difficulty": document["difficulty"]} for document in documents],
+            "total": len(documents),
+        }
+    )

@@ -15,7 +15,9 @@ class AppError(Exception):
     code = "INTERNAL_ERROR"
     message = "Внутренняя ошибка сервера"
 
-    def __init__(self, message: str | None = None, details: list[dict] | None = None) -> None:
+    def __init__(
+        self, message: str | None = None, details: list[dict] | None = None
+    ) -> None:
         """Инициализирует прикладную ошибку.
 
         Args:

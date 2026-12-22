@@ -13,6 +13,7 @@ from fastapi.templating import Jinja2Templates
 from database import close_database, connect_database
 from error import register_error_handlers
 from router import internal_router, page_router, router
+from seed import seed
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -30,10 +31,17 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     mongo_client, games = connect_database()
     app.state.mongo_client = mongo_client
     app.state.games = games
-    app.state.main_service_internal_url = os.getenv("MAIN_SERVICE_INTERNAL_URL", "http://localhost:8000").rstrip("/")
-    app.state.report_service_url = os.getenv("REPORT_SERVICE_URL", "http://localhost:8001").rstrip("/")
-    app.state.report_http = httpx.AsyncClient(timeout=float(os.getenv("REPORT_SERVICE_TIMEOUT", "5")))
+    seed()
+
+    app.state.report_service_url = os.getenv(
+        "REPORT_SERVICE_URL", "http://localhost:8001"
+    ).rstrip("/")
+
+    app.state.report_http = httpx.AsyncClient(
+        timeout=float(os.getenv("REPORT_SERVICE_TIMEOUT", "5"))
+    )
     app.state.templates = Jinja2Templates(directory=BASE_DIR / "templates")
+
     try:
         yield
     finally:
@@ -52,4 +60,3 @@ app.include_router(page_router)
 app.include_router(router)
 app.include_router(internal_router)
 register_error_handlers(app)
-

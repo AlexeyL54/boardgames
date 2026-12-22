@@ -12,6 +12,7 @@ class GameAttribute(BaseModel):
         name: Название характеристики.
         value: Текстовое значение характеристики.
     """
+
     model_config = ConfigDict(str_strip_whitespace=True)
     name: str = Field(min_length=1, max_length=60)
     value: str = Field(min_length=1, max_length=200)
@@ -30,6 +31,7 @@ class GameCreate(BaseModel):
         genres: Список жанров.
         attributes: Дополнительные характеристики.
     """
+
     model_config = ConfigDict(str_strip_whitespace=True)
     title: str = Field(min_length=1, max_length=120)
     description: str = Field(default="", max_length=5000)
@@ -66,7 +68,9 @@ class GameCreate(BaseModel):
             Валидированный экземпляр GameCreate.
         """
         if self.min_players > self.max_players:
-            raise ValueError("Минимальное число игроков не может превышать максимальное")
+            raise ValueError(
+                "Минимальное число игроков не может превышать максимальное"
+            )
         names = [a.name.casefold() for a in self.attributes]
         if len(names) != len(set(names)):
             raise ValueError("Названия характеристик не должны повторяться")
@@ -86,6 +90,7 @@ class GameUpdate(BaseModel):
         genres: Новый список жанров.
         attributes: Новый список характеристик.
     """
+
     model_config = ConfigDict(str_strip_whitespace=True)
     title: str | None = Field(default=None, min_length=1, max_length=120)
     description: str | None = Field(default=None, max_length=5000)
@@ -113,6 +118,7 @@ class GameResponse(BaseModel):
         created_at: Дата и время создания записи.
         updated_at: Дата и время последнего изменения.
     """
+
     id: str
     title: str
     description: str
@@ -132,6 +138,7 @@ class GameReportSourceItem(BaseModel):
     Attributes:
         difficulty: Уровень сложности игры.
     """
+
     difficulty: Difficulty
 
 
@@ -142,5 +149,6 @@ class GameReportSourceResponse(BaseModel):
         items: Уровни сложности всех игр.
         total: Общее число игр.
     """
+
     items: list[GameReportSourceItem]
     total: int

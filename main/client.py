@@ -4,7 +4,8 @@ import httpx
 from fastapi import Request
 
 from errors import ReportServiceError, ReportServiceTimeoutError
-from shared.schemas.report import DifficultyReportRequest, DifficultyReportResponse
+from shared.schemas.report import DifficultyReportResponse
+import repository
 
 
 async def fetch_difficulty_report(request: Request) -> DifficultyReportResponse:
@@ -20,23 +21,20 @@ async def fetch_difficulty_report(request: Request) -> DifficultyReportResponse:
         ReportServiceTimeoutError: Если сервис не ответил вовремя.
         ReportServiceError: Если сервис вернул ошибку или некорректные данные.
     """
-    internal_url = request.app.state.main_service_internal_url
     report_url = request.app.state.report_service_url
+
     try:
-        source_response = await request.app.state.report_http.get(
-            f"{internal_url}/internal/games/report-source"
-        )
-        source_response.raise_for_status()
-        source_data = source_response.json()
-        payload = DifficultyReportRequest.model_validate(source_data)
+        payload = repository.get_report_source(request.app.state.games)
 
         response = await request.app.state.report_http.post(
             f"{report_url}/api/reports/difficulty",
             json=payload.model_dump(mode="json"),
         )
         response.raise_for_status()
+
         return DifficultyReportResponse.model_validate(response.json())
+
     except httpx.TimeoutException as exc:
         raise ReportServiceTimeoutError() from exc
-    except (httpx.HTTPError, ValueError, KeyError) as exc:
+    except (httpx.HTTPError, ValueError) as exc:
         raise ReportServiceError() from exc
