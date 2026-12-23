@@ -1,29 +1,19 @@
 # Личная коллекция настольных игр
 
-Backend-приложение на FastAPI и MongoDB. В проекте два сервиса: `main` (веб-интерфейс и CRUD API) и `report` (аналитика). Общие перечисления и Pydantic-схемы находятся в workspace-пакете `shared`, который импортируется как `shard`.
+Веб-приложение на FastAPI и MongoDB. В проекте два сервиса: `main` (веб-интерфейс и CRUD API) и `report` (статистика). Общие перечисления и Pydantic-схемы находятся в workspace-пакете `shared`.
 
 ## Запуск
 
 Требуется Docker с поддержкой Docker Compose. Переменные окружения по умолчанию уже заданы в `docker-compose.yml` — создавать `.env` или копировать файлы конфигурации не нужно.
 
 ```bash
-docker compose up --build
+docker compose up -d --build
 ```
 
 - UI и Main Swagger: http://localhost:8000/ и http://localhost:8000/docs
 - Report Swagger: http://localhost:8001/docs
 - Main health: http://localhost:8000/api/health
 - Report health: http://localhost:8001/health
-
-## Демонстрационные данные
-
-После запуска в отдельном терминале:
-
-```bash
-docker compose exec main uv run --no-sync python -m main.seed
-```
-
-Команда безопасна для повторного запуска: существующие игры с такими названиями не дублируются.
 
 ## Основные API
 
