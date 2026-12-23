@@ -12,6 +12,7 @@ function boardgamesApp() {
     busy: { save: false, delete: false },
     modal: null,
     form: {},
+    genreInput: "",
     pendingDelete: null,
     picker: { players: "", max_duration: "", difficulty: "" },
     toasts: [],
@@ -142,11 +143,64 @@ function boardgamesApp() {
     },
     openCreate() {
       this.form = this.emptyForm();
+      this.genreInput = "";
       this.modal = "game";
     },
     openEdit(game) {
-      this.form = { ...this.emptyForm(), ...game, id: game.id ?? game._id };
+      const attributes = Array.isArray(game.attributes)
+        ? game.attributes
+        : Object.entries(game.attributes || {}).map(([name, value]) => ({
+            name,
+            value: String(value ?? ""),
+          }));
+      this.form = {
+        ...this.emptyForm(),
+        ...game,
+        id: game.id ?? game._id,
+        genres: Array.isArray(game.genres) ? [...game.genres] : [],
+        attributes: attributes.map((item) => ({
+          name: String(item.name ?? item.key ?? ""),
+          value: String(item.value ?? ""),
+        })),
+      };
+      this.genreInput = "";
       this.modal = "game";
+    },
+    addGenre() {
+      const genre = this.genreInput.trim();
+      if (!genre) return;
+      if (!this.form.genres.some((item) => item.toLowerCase() === genre.toLowerCase())) {
+        this.form.genres.push(genre);
+      }
+      this.genreInput = "";
+    },
+    removeGenre(index) {
+      this.form.genres.splice(index, 1);
+    },
+    addAttribute() {
+      this.form.attributes.push({ name: "", value: "" });
+    },
+    removeAttribute(index) {
+      this.form.attributes.splice(index, 1);
+    },
+    attributeEntries(attributes) {
+      if (Array.isArray(attributes)) {
+        return attributes
+          .map((item) => ({
+            name: String(item?.name ?? item?.key ?? "").trim(),
+            value: String(item?.value ?? "").trim(),
+          }))
+          .filter((item) => item.name && item.value);
+      }
+      if (attributes && typeof attributes === "object") {
+        return Object.entries(attributes)
+          .map(([name, value]) => ({
+            name: String(name).trim(),
+            value: String(value ?? "").trim(),
+          }))
+          .filter((item) => item.name && item.value);
+      }
+      return [];
     },
     closeModal() {
       this.modal = null;
@@ -170,8 +224,17 @@ function boardgamesApp() {
         max_players: Number(this.form.max_players),
         duration_minutes: Number(this.form.duration_minutes),
         difficulty: this.form.difficulty,
-        genres: this.form.genres || [],
-        attributes: this.form.attributes || [],
+        genres: [...new Set(
+          (this.form.genres || [])
+            .map((genre) => String(genre).trim())
+            .filter(Boolean),
+        )],
+        attributes: (this.form.attributes || [])
+          .map((item) => ({
+            name: String(item.name || "").trim(),
+            value: String(item.value || "").trim(),
+          }))
+          .filter((item) => item.name && item.value),
       };
       try {
         if (this.form.id)

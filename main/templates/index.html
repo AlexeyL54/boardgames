@@ -269,6 +269,31 @@
                       ></p>
                     </div>
                   </div>
+                  <div
+                    x-show="Array.isArray(game.genres) && game.genres.length > 0"
+                    class="mt-4 flex flex-wrap gap-1.5"
+                  >
+                    <template x-for="(genre, genreIndex) in (game.genres || [])" :key="`${genre}-${genreIndex}`">
+                      <span
+                        class="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-medium text-orange-800"
+                        x-text="genre"
+                      ></span>
+                    </template>
+                  </div>
+                  <div
+                    x-show="attributeEntries(game.attributes).length > 0"
+                    class="mt-4 border-t border-stone-100 pt-3"
+                  >
+                    <p class="meta-label mb-2">Дополнительные характеристики</p>
+                    <dl class="space-y-1.5 text-sm">
+                      <template x-for="(attribute, attributeIndex) in attributeEntries(game.attributes)" :key="`${attribute.name}-${attributeIndex}`">
+                        <div class="flex items-start justify-between gap-3">
+                          <dt class="text-slate-500" x-text="attribute.name"></dt>
+                          <dd class="text-right font-medium text-slate-700" x-text="attribute.value"></dd>
+                        </div>
+                      </template>
+                    </dl>
+                  </div>
                   <div class="mt-4 flex items-center justify-end gap-2">
                     <button @click="openEdit(game)" class="action-button">
                       Изменить</button
@@ -396,6 +421,74 @@
                 required
                 class="field"
             /></label>
+            <section class="space-y-2">
+              <div>
+                <h3 class="field-label">Жанры</h3>
+                <p class="text-xs text-slate-500">Добавьте один или несколько жанров.</p>
+              </div>
+              <div class="flex gap-2">
+                <input
+                  x-model.trim="genreInput"
+                  @keydown.enter.prevent="addGenre()"
+                  type="text"
+                  maxlength="50"
+                  placeholder="Например, стратегия"
+                  class="field min-w-0 flex-1"
+                />
+                <button type="button" @click="addGenre()" class="action-button">Добавить</button>
+              </div>
+              <div x-show="form.genres.length > 0" class="flex flex-wrap gap-2">
+                <template x-for="(genre, index) in form.genres" :key="`${genre}-${index}`">
+                  <span class="inline-flex items-center gap-1 rounded-full bg-orange-50 px-3 py-1 text-sm font-medium text-orange-800">
+                    <span x-text="genre"></span>
+                    <button
+                      type="button"
+                      @click="removeGenre(index)"
+                      :aria-label="`Удалить жанр ${genre}`"
+                      class="ml-1 text-orange-700 hover:text-red-700"
+                    >×</button>
+                  </span>
+                </template>
+              </div>
+            </section>
+
+            <section class="space-y-2">
+              <div>
+                <h3 class="field-label">Дополнительные характеристики</h3>
+                <p class="text-xs text-slate-500">Например: «Язык — русский», «Возраст — от 12 лет».</p>
+              </div>
+              <div class="space-y-2">
+                <template x-for="(attribute, index) in form.attributes" :key="index">
+                  <div class="grid grid-cols-[1fr_1fr_auto] items-center gap-2">
+                    <input
+                      x-model.trim="attribute.name"
+                      type="text"
+                      maxlength="80"
+                      placeholder="Название"
+                      :aria-label="`Название характеристики ${index + 1}`"
+                      class="field min-w-0"
+                    />
+                    <input
+                      x-model.trim="attribute.value"
+                      type="text"
+                      maxlength="200"
+                      placeholder="Значение"
+                      :aria-label="`Значение характеристики ${index + 1}`"
+                      class="field min-w-0"
+                    />
+                    <button
+                      type="button"
+                      @click="removeAttribute(index)"
+                      :aria-label="`Удалить характеристику ${index + 1}`"
+                      class="close-button"
+                    >×</button>
+                  </div>
+                </template>
+              </div>
+              <button type="button" @click="addAttribute()" class="action-button">
+                ＋ Добавить характеристику
+              </button>
+            </section>
             <div
               class="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end"
             >
